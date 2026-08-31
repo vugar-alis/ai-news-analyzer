@@ -157,6 +157,7 @@ class NewsAnalyzer:
     ) -> list[T]:
         return list(map(transform, news))
 
+    # Sort news by a custom key.
     def sort_news(
         self,
         news: list[News],
