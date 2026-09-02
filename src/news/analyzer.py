@@ -1,5 +1,6 @@
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import reduce
 from typing import Any, Protocol, TypedDict, TypeVar
 
@@ -16,23 +17,13 @@ class CategoryStats(TypedDict):
     longest_title: str
 
 
+@dataclass
 class News:
-    def __init__(self, title: str, category: str):
-        self.title = title
-        self.category = category
+    title: str
+    category: str
 
     def __str__(self):
         return f"{self.title} [{self.category}]"
-
-    def __repr__(self):
-        return f"News(title={self.title!r}, category={self.category!r})"
-
-    def __eq__(self, other):
-        return (
-            isinstance(other, News)
-            and self.title == other.title
-            and self.category == other.category
-        )
 
     def is_valid(self):
         return (
