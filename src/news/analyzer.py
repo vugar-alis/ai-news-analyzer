@@ -1,10 +1,19 @@
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import reduce
 from typing import Any, Protocol, TypedDict, TypeVar
 
 T = TypeVar("T")
+
+
+class NewsLike(Protocol):
+    title: str
+    category: str
+
+    def is_valid(self) -> bool: ...
+
+    def is_ai(self) -> bool: ...
 
 
 class Comparable(Protocol):
@@ -57,10 +66,10 @@ class NewsAnalyzer:
     def get_titles(self, news: list[News]) -> list[str]:
         return self.transform_news(news, lambda article: article.title)
 
-    def get_title_lengths(self, news: list[News]) -> list[int]:
+    def get_title_lengths(self, news: Sequence[NewsLike]) -> list[int]:
         return self.transform_news(news, lambda article: len(article.title))
 
-    def get_average_title_length(self, news: list[News]) -> float | None:
+    def get_average_title_length(self, news: Sequence[NewsLike]) -> float | None:
         lengths = self.get_title_lengths(news)
         if not lengths:
             return None
@@ -84,26 +93,28 @@ class NewsAnalyzer:
         }
         return stats
 
-    def get_news_sorted_by_title(self, news: list[News]) -> list[News]:
+    def get_news_sorted_by_title(self, news: Sequence[NewsLike]) -> list[NewsLike]:
         valid_news = self.get_valid_news(news)
         return sorted(valid_news, key=lambda article: article.title)
 
-    def get_news_sorted_by_title_length(self, news: list[News]) -> list[News]:
+    def get_news_sorted_by_title_length(
+        self, news: Sequence[NewsLike]
+    ) -> list[NewsLike]:
         valid_news = self.get_valid_news(news)
         return self.sort_news(valid_news, key=lambda article: len(article.title))
 
-    def get_news_sorted_by_category(self, news: list[News]) -> list[News]:
+    def get_news_sorted_by_category(self, news: Sequence[NewsLike]) -> list[NewsLike]:
         valid_news = self.get_valid_news(news)
         return self.sort_news(valid_news, key=lambda article: article.category)
 
-    def get_longest_news(self, news: list[News]) -> News | None:
+    def get_longest_news(self, news: Sequence[NewsLike]) -> NewsLike | None:
         valid_news = self.get_valid_news(news)
         if not valid_news:
             return None
         else:
             return max(valid_news, key=lambda article: len(article.title))
 
-    def get_shortest_news(self, news: list[News]) -> News | None:
+    def get_shortest_news(self, news: Sequence[NewsLike]) -> NewsLike | None:
         valid_news = self.get_valid_news(news)
         if not valid_news:
             return None
@@ -116,15 +127,20 @@ class NewsAnalyzer:
     def all_news_valid(self, news: list[News]) -> bool:
         return all(article.is_valid() for article in news)
 
-    def get_ai_news(self, news: list[News]) -> list[News]:
-        return list(filter(News.is_ai, news))
+    def get_ai_news(self, news: Sequence[NewsLike]) -> list[NewsLike]:
+        return list(filter(lambda article: article.is_ai(), news))
 
-    def get_news_by_title(self, news: list[News], keyword: str) -> list[News]:
+    def get_news_by_title(
+        self, news: Sequence[NewsLike], keyword: str
+    ) -> list[NewsLike]:
         return self.filter_news(
-            news, lambda article: keyword.lower() in article.title.lower()
+            news,
+            lambda article: keyword.lower() in article.title.lower(),
         )
 
-    def get_news_by_category(self, news: list[News], category: str) -> list[News]:
+    def get_news_by_category(
+        self, news: Sequence[NewsLike], category: str
+    ) -> list[NewsLike]:
         return self.filter_news(news, lambda article: article.category == category)
 
     def get_long_titles(self, news: list[News], min_length: int) -> list[News]:
@@ -139,25 +155,25 @@ class NewsAnalyzer:
         ]
 
     def filter_news(
-        self, news: list[News], condition: Callable[[News], bool]
-    ) -> list[News]:
+        self, news: Sequence[NewsLike], condition: Callable[[NewsLike], bool]
+    ) -> list[NewsLike]:
         return list(filter(condition, news))
 
     def transform_news(
-        self, news: list[News], transform: Callable[[News], T]
+        self, news: Sequence[NewsLike], transform: Callable[[NewsLike], T]
     ) -> list[T]:
         return list(map(transform, news))
 
     def sort_news(
         self,
-        news: list[News],
-        key: Callable[[News], Comparable],
+        news: Sequence[NewsLike],
+        key: Callable[[NewsLike], Comparable],
         reverse: bool = False,
-    ) -> list[News]:
+    ) -> list[NewsLike]:
         return sorted(news, key=key, reverse=reverse)
 
-    def get_valid_news(self, news) -> list[News]:
-        return self.filter_news(news, News.is_valid)
+    def get_valid_news(self, news: Sequence[NewsLike]) -> list[NewsLike]:
+        return self.filter_news(news, lambda article: article.is_valid())
 
     def get_total_title_length(self, news: list[News]) -> int:
         valid_news = self.get_valid_news(news)
@@ -171,7 +187,9 @@ class NewsAnalyzer:
 
         return max(valid_news, key=lambda article: len(article.title)).title
 
-    def search_news(self, news: list[News], keyword: str, category: str) -> list[News]:
+    def search_news(
+        self, news: Sequence[NewsLike], keyword: str, category: str
+    ) -> list[NewsLike]:
         valid_news = self.get_valid_news(news)
         cat_news = self.get_news_by_category(valid_news, category)
         return self.get_news_by_title(cat_news, keyword)
