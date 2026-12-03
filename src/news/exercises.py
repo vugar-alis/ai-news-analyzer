@@ -18,7 +18,7 @@ class ArticleResponse(BaseModel):
     category: str
 
 
-articles = {}
+articles: dict[int, ArticleResponse] = {}
 
 app = FastAPI()
 
@@ -28,11 +28,11 @@ app = FastAPI()
 )
 def create_article(article: ArticleCreate):
     article_id = len(articles) + 1
-    articles[article_id] = {
-        "id": article_id,
-        "title": article.title,
-        "category": article.category,
-    }
+    articles[article_id] = ArticleResponse(
+        id=article_id,
+        title=article.title,
+        category=article.category,
+    )
     return articles[article_id]
 
 
@@ -58,8 +58,10 @@ def update_article(article_id: int, article: ArticleUpdate):
             detail="Статья не найдена",
         )
 
-    set_strings = article.model_dump(exclude_unset=True)
-    articles[article_id].update(set_strings)
+    update_data = article.model_dump(exclude_unset=True)
+
+    for field, value in update_data.items():
+        setattr(articles[article_id], field, value)
     return articles[article_id]
 
 
