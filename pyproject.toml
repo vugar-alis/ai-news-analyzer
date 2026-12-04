@@ -19,6 +19,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "pytest-asyncio",
+    "aiosqlite",
     "httpx",
     "mypy",
     "ruff",
@@ -35,3 +37,6 @@ select = ["E", "F", "I"]
 
 [tool.mypy]
 python_version = "3.14"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
