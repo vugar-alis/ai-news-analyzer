@@ -12,3 +12,9 @@ class ArticleResponse(BaseModel):
     id: int
     title: str
     category: str
+
+
+class NewsAnalysis(BaseModel):
+    summary: str
+    category: str
+    key_points: list[str]
